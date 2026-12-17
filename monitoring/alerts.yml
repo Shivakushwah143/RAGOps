@@ -1,0 +1,18 @@
+groups:
+  - name: ragops
+    rules:
+      - alert: RagOpsHighErrorRate
+        expr: (sum(rate(ragops_requests_total{status="error"}[2m])) / clamp_min(sum(rate(ragops_requests_total[2m])), 0.001)) > 0.2
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "More than 20% of recent queries failed"}
+      - alert: RagOpsTargetDown
+        expr: up{job="ragops"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations: {summary: "RAGOps API cannot be scraped"}
+      - alert: RagOpsHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(ragops_query_seconds_bucket[2m]))) > 3
+        for: 30s
+        labels: {severity: warning}
+        annotations: {summary: "Recent p95 query latency exceeds demo threshold"}

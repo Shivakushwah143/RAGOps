@@ -1,0 +1,10 @@
+# Optional local Langfuse (separate session)
+Langfuse v4 depends on multiple databases and services, and an 8 GB laptop may not reliably run it. The core app therefore persists real OpenTelemetry OTLP protobuf spans plus JSON locally, and can replay the recorded spans later. This is not a live Langfuse integration by default. The replay tool sends only to a local HTTP endpoint.
+
+1. Complete the app demo and stop the RAGOps Compose stack (`docker compose --profile monitor --profile server stop` from project root) or stop native Uvicorn and Vite.
+2. From project root, `python -m scripts.langfuse_setup`. This clones the official Langfuse repository; inspect the downloaded Docker Compose configuration and follow https://langfuse.com/self-hosting/deployment/docker-compose. The upstream revision is not pinned by the helper; use an explicitly reviewed release for reproducible deployment. Keep all published ports loopback-only, replace upstream demo credentials, and change MinIO's host port if it conflicts. No external Langfuse cloud is used.
+3. Start upstream from `langfuse/upstream`: `docker compose up -d`. If the machine runs out of memory, stop it; the core app and trace explorer remain functional. Create a local account, organization, project and API keys at http://localhost:3000.
+4. Add local keys to the root `.env` and run `python -m scripts.replay_langfuse --dry-run`, then `python -m scripts.replay_langfuse --limit 200`. Confirm spans are grouped by trace ID in the UI. A successful HTTP request is not proof of final ingestion. The script uses the v4 OTLP/HTTP endpoint and version header.
+5. Stop upstream (`docker compose stop` in upstream folder) before resuming RAGOps. If necessary, replay more older spans by increasing `--limit`. Local spans are bounded to 2,000, and traces older than that can be pruned.
+
+This approach deliberately trades live observability for lower peak RAM. The React trace explorer is live-on-refresh and works without Langfuse. Do not claim verified Langfuse use until replay is validated locally.

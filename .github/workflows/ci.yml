@@ -1,0 +1,36 @@
+name: Core tests and retrieval regression
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements.txt pytest
+      - run: pytest -q
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npm install --no-audit --no-fund && npm run build
+        working-directory: frontend
+  integration:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r requirements.txt
+      - run: |
+          ENABLE_FAULTS=true uvicorn app.main:app --host 127.0.0.1 --port 8000 >api.log 2>&1 &
+          for i in $(seq 1 40); do curl -fsS http://127.0.0.1:8000/api/health && break; sleep 2; done
+          curl -fsS -X POST http://127.0.0.1:8000/api/seed
+          python -m scripts.benchmark --no-rerank
+          set +e
+          python -m scripts.benchmark --no-rerank --fault bad_retrieval
+          result=$?
+          set -e
+          test "$result" -eq 2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: benchmark-reports, path: 'runtime/reports/*.json'}

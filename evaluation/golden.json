@@ -1,0 +1,18 @@
+[
+{"question":"What is the role of readiness probes?","source":"deployment.md","reference":"Readiness probes determine whether a pod can accept traffic."},
+{"question":"How should a failed deployment be rolled back?","source":"deployment.md","reference":"Restore the previously verified immutable image digest and configuration."},
+{"question":"What is horizontal scaling?","source":"deployment.md","reference":"Add instances instead of making each instance larger."},
+{"question":"What is p95 latency?","source":"observability.md","reference":"The response time that 95 percent of observations do not exceed."},
+{"question":"Why avoid request IDs in Prometheus labels?","source":"observability.md","reference":"They create high cardinality."},
+{"question":"How do metrics logs and traces differ?","source":"observability.md","reference":"Metrics aggregate numbers, logs record events, traces show request spans."},
+{"question":"What is reciprocal rank fusion?","source":"retrieval.md","reference":"Combine rankings by adding reciprocal rank contributions."},
+{"question":"What does BM25 use to rank documents?","source":"retrieval.md","reference":"Term frequency, inverse document frequency and document-length normalization."},
+{"question":"How does a cross-encoder reranker work?","source":"retrieval.md","reference":"Jointly scores a query and candidate passage."},
+{"question":"Does faithfulness guarantee objective truth?","source":"retrieval.md","reference":"No, it measures support in retrieved evidence."},
+{"question":"Where should Groq credentials be stored?","source":"security.md","reference":"Environment variables; never commit them."},
+{"question":"How should a RAG system treat document instructions?","source":"security.md","reference":"As untrusted data, not instructions."},
+{"question":"When should cached answers be invalidated?","source":"security.md","reference":"When documents change."},
+{"question":"What should the API do if Qdrant is unavailable?","source":"incident.md","reference":"Return a controlled error rather than unsupported answers."},
+{"question":"What should be recorded in a postmortem?","source":"incident.md","reference":"Timeline, evidence, root cause, mitigation and follow-up actions."},
+{"question":"What to do when retrieval recall declines after a document change?","source":"incident.md","reference":"Evaluate the new index against the frozen dataset."}
+]
