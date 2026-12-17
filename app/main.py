@@ -3,6 +3,7 @@ from collections import OrderedDict
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
+from .production import install_guard
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
 from fastapi.responses import Response, FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -86,11 +87,16 @@ class Engine:
 def create_app(factory=None):
     @asynccontextmanager
     async def lifespan(app):
+        if config.flag('RAGOPS_PRODUCTION'):
+            if not os.getenv('GROQ_API_KEY','').strip() or any(config.flag(k) for k in ('ENABLE_FAULTS','ALLOW_EXTRACTIVE','TRACE_CONTENT')):
+                raise RuntimeError('Production requires Groq and disabled faults, fallback and trace content')
         app.state.engine=factory() if factory else Engine(Index(QdrantStore(),Models()),Groq())
         DOCS.set(len(app.state.engine.index.rows))
         yield
         app.state.engine.index.store.close(); app.state.engine.groq.close()
     api=FastAPI(title='RAGOps Reliability Lab',version='1.0.0',lifespan=lifespan)
+    if config.flag('RAGOPS_PRODUCTION'):
+        install_guard(api)
     @api.exception_handler(Exception)
     async def unexpected(request,exc):
         LOG.error('request failed: %s', type(exc).__name__)

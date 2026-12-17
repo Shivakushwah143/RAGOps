@@ -6,3 +6,13 @@ frontend/dist
 **/__pycache__
 .git
 langfuse/upstream
+
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.db
+**/*.sqlite*
+**/*.zip

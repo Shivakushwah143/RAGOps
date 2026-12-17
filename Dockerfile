@@ -1,7 +1,7 @@
 FROM node:22-alpine AS ui
 WORKDIR /ui
-COPY frontend/package.json ./
-RUN npm install --no-audit --no-fund
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 FROM python:3.11-slim
@@ -14,5 +14,7 @@ COPY data ./data
 COPY scripts ./scripts
 COPY evaluation ./evaluation
 COPY --from=ui /ui/dist ./frontend/dist
+RUN groupadd -g 10001 ragops && useradd -u 10001 -g ragops -m ragops && mkdir -p /app/runtime && chown -R ragops:ragops /app/runtime
+USER 10001:10001
 EXPOSE 8000
 CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--workers","1"]
